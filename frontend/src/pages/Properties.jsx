@@ -1,6 +1,13 @@
+
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Search, MapPin, BedDouble, Bath, Maximize } from "lucide-react";
+import {
+    Search,
+    MapPin,
+    BedDouble,
+    Bath,
+    Maximize
+} from "lucide-react";
 import api from "../services/api";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -55,13 +62,11 @@ function Properties() {
     };
 
     return (
-        <div className="min-h-screen bg-[#f7f7f2] text-[#24342d]">
+        <div className="min-h-screen bg-[#f7f7f2] text-[#24342d] flex flex-col">
 
             <Navbar />
 
-            <main className="max-w-7xl mx-auto px-6 md:px-12 py-12">
-
-                <Footer />
+            <main className="max-w-7xl mx-auto w-full px-6 md:px-12 py-12 flex-1">
 
                 <div className="mb-9">
                     <p className="text-xs uppercase tracking-widest text-[#63816e]">
@@ -104,7 +109,7 @@ function Properties() {
 
                     <button
                         type="submit"
-                        className="bg-[#176b55] text-white rounded-md px-7 py-3 flex items-center justify-center gap-2 text-sm"
+                        className="bg-[#176b55] text-white rounded-md px-7 py-3 flex items-center justify-center gap-2 text-sm hover:bg-[#125541] transition"
                     >
                         <Search size={17} />
                         Search
@@ -147,67 +152,81 @@ function Properties() {
                 {!loading && !error && properties.length > 0 && (
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
                         {properties.map((property) => (
-                            <article
+                            <Link
+                                to={`/properties/${property._id}`}
                                 key={property._id}
-                                className="bg-white border border-[#e8eae4] rounded-lg overflow-hidden"
+                                className="block group"
                             >
-                                <div className="h-56 bg-[#e7eae3]">
-                                    {property.images?.[0] && (
-                                        <img
-                                            src={property.images[0]}
-                                            alt={property.title}
-                                            className="w-full h-full object-cover"
-                                        />
-                                    )}
-                                </div>
+                                <article className="h-full bg-white border border-[#e8eae4] rounded-lg overflow-hidden transition duration-300 hover:shadow-lg hover:-translate-y-1">
 
-                                <div className="p-5">
-                                    <p className="text-xs uppercase tracking-wider text-[#63816e]">
-                                        {property.propertyType}
-                                    </p>
-
-                                    <h3 className="font-serif text-xl mt-2">
-                                        {property.title}
-                                    </h3>
-
-                                    <p className="flex items-center gap-2 text-sm text-gray-500 mt-2">
-                                        <MapPin size={15} />
-                                        {property.location}
-                                    </p>
-
-                                    <div className="flex flex-wrap gap-4 text-xs text-gray-500 mt-5">
-                                        {property.bedrooms > 0 && (
-                                            <span className="flex items-center gap-1">
-                                                <BedDouble size={15} />
-                                                {property.bedrooms} Beds
-                                            </span>
+                                    <div className="h-56 bg-[#e7eae3] overflow-hidden">
+                                        {property.images?.[0] ? (
+                                            <img
+                                                src={property.images[0]}
+                                                alt={property.title}
+                                                className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                                            />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-sm">
+                                                No image available
+                                            </div>
                                         )}
-
-                                        {property.bathrooms > 0 && (
-                                            <span className="flex items-center gap-1">
-                                                <Bath size={15} />
-                                                {property.bathrooms} Baths
-                                            </span>
-                                        )}
-
-                                        <span className="flex items-center gap-1">
-                                            <Maximize size={15} />
-                                            {property.area} sq.ft.
-                                        </span>
                                     </div>
 
-                                    <div className="border-t border-gray-100 mt-5 pt-4">
-                                        <p className="text-lg font-semibold text-[#174c3d]">
-                                            {formatPrice(property.price)}
+                                    <div className="p-5">
+                                        <p className="text-xs uppercase tracking-wider text-[#63816e]">
+                                            {property.propertyType}
                                         </p>
+
+                                        <h3 className="font-serif text-xl mt-2 group-hover:text-[#176b55] transition">
+                                            {property.title}
+                                        </h3>
+
+                                        <p className="flex items-center gap-2 text-sm text-gray-500 mt-2">
+                                            <MapPin size={15} />
+                                            {property.location}
+                                        </p>
+
+                                        <div className="flex flex-wrap gap-4 text-xs text-gray-500 mt-5">
+                                            {property.bedrooms > 0 && (
+                                                <span className="flex items-center gap-1">
+                                                    <BedDouble size={15} />
+                                                    {property.bedrooms} Beds
+                                                </span>
+                                            )}
+
+                                            {property.bathrooms > 0 && (
+                                                <span className="flex items-center gap-1">
+                                                    <Bath size={15} />
+                                                    {property.bathrooms} Baths
+                                                </span>
+                                            )}
+
+                                            <span className="flex items-center gap-1">
+                                                <Maximize size={15} />
+                                                {property.area} sq.ft.
+                                            </span>
+                                        </div>
+
+                                        <div className="border-t border-gray-100 mt-5 pt-4 flex justify-between items-center">
+                                            <p className="text-lg font-semibold text-[#174c3d]">
+                                                {formatPrice(property.price)}
+                                            </p>
+
+                                            <span className="text-sm text-[#176b55]">
+                                                View Details →
+                                            </span>
+                                        </div>
                                     </div>
-                                </div>
-                            </article>
+                                </article>
+                            </Link>
                         ))}
                     </div>
                 )}
 
             </main>
+
+            <Footer />
         </div>
     );
 }
