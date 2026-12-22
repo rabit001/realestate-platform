@@ -49,13 +49,123 @@ const createProperty = async (req, res) => {
         });
     }
 };
+
 const getAllProperties = async (req, res) => {
     try {
-        const properties = await Property.find()
+        const {
+            location,
+            propertyType,
+            minPrice,
+            maxPrice,
+            minArea,
+            maxArea,
+            page = 1,
+            limit = 10,
+            sortBy = "createdAt",
+            sortOrder = "desc"
+        } = req.query;
+
+        const filter = {};
+
+        if (location) {
+            const escapedLocation = location.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            filter.location = { $regex: escapedLocation, $options: "i" };
+        }
+
+        const allowedTypes = ["Apartment", "House", "Villa", "Plot", "Commercial"];
+
+        if (propertyType) {
+            if (!allowedTypes.includes(propertyType)) {
+                return res.status(400).json({
+                    message: "Invalid property type"
+                });
+            }
+
+            filter.propertyType = propertyType;
+        }
+
+        const priceMin = minPrice === undefined ? undefined : Number(minPrice);
+        const priceMax = maxPrice === undefined ? undefined : Number(maxPrice);
+        const areaMin = minArea === undefined ? undefined : Number(minArea);
+        const areaMax = maxArea === undefined ? undefined : Number(maxArea);
+
+        const numericValues = [priceMin, priceMax, areaMin, areaMax];
+
+        if (numericValues.some(value => value !== undefined && (!Number.isFinite(value) || value < 0))) {
+            return res.status(400).json({
+                message: "Price and area filters must be valid non-negative numbers"
+            });
+        }
+
+        if (priceMin !== undefined && priceMax !== undefined && priceMin > priceMax) {
+            return res.status(400).json({
+                message: "Minimum price cannot be greater than maximum price"
+            });
+        }
+
+        if (areaMin !== undefined && areaMax !== undefined && areaMin > areaMax) {
+            return res.status(400).json({
+                message: "Minimum area cannot be greater than maximum area"
+            });
+        }
+
+        if (priceMin !== undefined || priceMax !== undefined) {
+            filter.price = {};
+            if (priceMin !== undefined) filter.price.$gte = priceMin;
+            if (priceMax !== undefined) filter.price.$lte = priceMax;
+        }
+
+        if (areaMin !== undefined || areaMax !== undefined) {
+            filter.area = {};
+            if (areaMin !== undefined) filter.area.$gte = areaMin;
+            if (areaMax !== undefined) filter.area.$lte = areaMax;
+        }
+
+        const pageNumber = Number(page);
+        const limitNumber = Number(limit);
+
+        if (!Number.isInteger(pageNumber) || pageNumber < 1) {
+            return res.status(400).json({
+                message: "Page must be a positive integer"
+            });
+        }
+
+        if (!Number.isInteger(limitNumber) || limitNumber < 1 || limitNumber > 50) {
+            return res.status(400).json({
+                message: "Limit must be between 1 and 50"
+            });
+        }
+
+        const allowedSortFields = ["createdAt", "price", "area"];
+
+        if (!allowedSortFields.includes(sortBy)) {
+            return res.status(400).json({
+                message: "Invalid sort field"
+            });
+        }
+
+        if (!["asc", "desc"].includes(sortOrder)) {
+            return res.status(400).json({
+                message: "Sort order must be asc or desc"
+            });
+        }
+
+        const sortDirection = sortOrder === "asc" ? 1 : -1;
+        const skip = (pageNumber - 1) * limitNumber;
+
+        const total = await Property.countDocuments(filter);
+
+        const properties = await Property.find(filter)
             .populate("owner", "name email")
-            .sort({ createdAt: -1 });
+            .sort({ [sortBy]: sortDirection })
+            .skip(skip)
+            .limit(limitNumber);
 
         res.status(200).json({
+            total,
+            page: pageNumber,
+            limit: limitNumber,
+            totalPages: Math.ceil(total / limitNumber),
             count: properties.length,
             properties
         });

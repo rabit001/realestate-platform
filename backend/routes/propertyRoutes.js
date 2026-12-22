@@ -6,7 +6,7 @@ const { protect } = require("../middleware/authMiddleware");
 const upload = require("../middleware/uploadMiddleware");
 
 router.post("/", protect, createProperty);
-router.get("/", protect, getAllProperties);
+router.get("/", getAllProperties);
 router.get("/:id", protect, getPropertyById);
 router.put("/:id", protect, updateProperty);
 router.delete("/:id", protect, deleteProperty);
