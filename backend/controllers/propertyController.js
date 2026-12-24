@@ -390,4 +390,21 @@ const uploadPropertyImages = async (req, res) => {
         });
     }
 };
-module.exports = { createProperty, getAllProperties, getPropertyById, updateProperty, deleteProperty, uploadPropertyImages };
+
+const getMyProperties = async (req, res) => {
+    try {
+        const properties = await Property.find({
+            owner: req.user._id
+        }).sort({ createdAt: -1 });
+
+        res.status(200).json({
+            count: properties.length,
+            properties
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: "Failed to fetch your properties"
+        });
+    }
+};
+module.exports = { getMyProperties, createProperty, getAllProperties, getPropertyById, updateProperty, deleteProperty, uploadPropertyImages };
