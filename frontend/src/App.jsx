@@ -7,6 +7,7 @@ import PropertyDetails from "./pages/PropertyDetails";
 import Dashboard from "./pages/Dashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AddProperty from "./pages/AddProperty";
+import EditProperty from "./pages/EditProperty";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 
@@ -20,10 +21,11 @@ function App() {
             <Route path="/reset-password/:token" element={<ResetPassword />} />
             <Route path="/properties" element={<Properties />} />
             <Route path="/properties/:id" element={<PropertyDetails />} />
-            <Route path="/add-property" element={<AddProperty />} />
 
             <Route element={<ProtectedRoute />}>
                 <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/add-property" element={<AddProperty />} />
+                <Route path="/properties/:id/edit" element={<EditProperty />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

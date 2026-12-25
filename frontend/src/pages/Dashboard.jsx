@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
     Building2,
@@ -9,7 +9,9 @@ import {
     Bath,
     Maximize,
     Plus,
-    RefreshCw
+    RefreshCw,
+    Pencil,
+    Trash2
 } from "lucide-react";
 import api from "../services/api";
 import Navbar from "../components/Navbar";
@@ -88,6 +90,28 @@ function Dashboard() {
         }
     };
 
+    const handleDeleteProperty = async (propertyId) => {
+        const confirmed = window.confirm(
+            "Are you sure you want to delete this property?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setActionLoading(`property-${propertyId}`);
+            await api.delete(`/properties/${propertyId}`);
+            setProperties((current) =>
+                current.filter((property) => property._id !== propertyId)
+            );
+        } catch (error) {
+            setError(
+                error.response?.data?.message ||
+                "Unable to delete property."
+            );
+        } finally {
+            setActionLoading("");
+        }
+    };
     const statusClass = (status) => {
         if (status === "confirmed") {
             return "bg-green-100 text-green-700";
@@ -282,12 +306,30 @@ function Dashboard() {
                                                     <p className="text-lg font-semibold text-[#174c3d]">
                                                         {formatPrice(property.price)}
                                                     </p>
-                                                    <Link
-                                                        to={`/properties/${property._id}`}
-                                                        className="inline-block text-sm text-[#176b55] mt-3 hover:underline"
-                                                    >
-                                                        View Details
-                                                    </Link>
+                                                    <div className="flex flex-wrap items-center gap-4 mt-4">
+                                                        <Link
+                                                            to={`/properties/${property._id}`}
+                                                            className="text-sm text-[#176b55] hover:underline"
+                                                        >
+                                                            View Details
+                                                        </Link>
+                                                        <Link
+                                                            to={`/properties/${property._id}/edit`}
+                                                            className="inline-flex items-center gap-1.5 text-sm text-[#176b55] hover:underline"
+                                                        >
+                                                            <Pencil size={14} />
+                                                            Edit
+                                                        </Link>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleDeleteProperty(property._id)}
+                                                            disabled={actionLoading === `property-${property._id}`}
+                                                            className="inline-flex items-center gap-1.5 text-sm text-red-600 hover:underline disabled:opacity-50"
+                                                        >
+                                                            <Trash2 size={14} />
+                                                            {actionLoading === `property-${property._id}` ? "Deleting..." : "Delete"}
+                                                        </button>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </article>
@@ -438,3 +480,6 @@ function Dashboard() {
 }
 
 export default Dashboard;
+
+
+
