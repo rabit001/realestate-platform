@@ -185,14 +185,10 @@ async function rankWithAI({ query, scrapedPages, aiApiKey, aiModel }) {
     }
 
     const data = await response.json();
-    const content = data.choices?.[0]?.message?.content || "[]";
+    const content = data.choices?.[0]?.message?.content || "";
     const jsonMatch = content.match(/\[[\s\S]*\]/);
-    let parsed;
-    try {
-        parsed = JSON.parse(jsonMatch ? jsonMatch[0] : "[]");
-        if (!Array.isArray(parsed)) parsed = [];
-    } catch {
-        return scrapedPages.map((page, index) => ({
+    const fallbackResults = () =>
+        scrapedPages.map((page, index) => ({
             title: page.title || "Property Listing",
             price: null,
             location: null,
@@ -204,6 +200,19 @@ async function rankWithAI({ query, scrapedPages, aiApiKey, aiModel }) {
             reason: "Matched search query",
             verified: false
         }));
+
+    if (!jsonMatch) {
+        return fallbackResults();
+    }
+
+    let parsed;
+    try {
+        parsed = JSON.parse(jsonMatch[0]);
+        if (!Array.isArray(parsed)) {
+            return fallbackResults();
+        }
+    } catch {
+        return fallbackResults();
     }
 
     return parsed
