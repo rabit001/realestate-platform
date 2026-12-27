@@ -4,6 +4,7 @@ import { Building2, Menu, X } from "lucide-react";
 
 function Navbar() {
     const navigate = useNavigate();
+    const isAiHubEnabled = import.meta.env.VITE_ENABLE_AI_HUB === "true";
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [isLoggedIn, setIsLoggedIn] = useState(
         Boolean(localStorage.getItem("token"))
@@ -45,6 +46,11 @@ function Navbar() {
                     <NavLink to="/properties" className={linkClass}>
                         Properties
                     </NavLink>
+                    {isAiHubEnabled && (
+                        <NavLink to="/ai-hub" className={linkClass}>
+                            AI Hub
+                        </NavLink>
+                    )}
                 </nav>
 
                 <div className="hidden md:flex items-center gap-4">
@@ -109,6 +115,15 @@ function Navbar() {
                     >
                         Properties
                     </NavLink>
+                    {isAiHubEnabled && (
+                        <NavLink
+                            to="/ai-hub"
+                            className={linkClass}
+                            onClick={() => setMobileMenuOpen(false)}
+                        >
+                            AI Hub
+                        </NavLink>
+                    )}
 
                     {isLoggedIn ? (
                         <>
