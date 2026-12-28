@@ -11,6 +11,10 @@ import EditProperty from "./pages/EditProperty";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import AIHub from "./pages/AIHub";
+import About from "./pages/About";
+import Contact from "./pages/Contact";
+import Privacy from "./pages/Privacy";
+import Terms from "./pages/Terms";
 
 const isAiHubEnabled = import.meta.env.VITE_ENABLE_AI_HUB === "true";
 
@@ -24,6 +28,10 @@ function App() {
             <Route path="/reset-password/:token" element={<ResetPassword />} />
             <Route path="/properties" element={<Properties />} />
             <Route path="/properties/:id" element={<PropertyDetails />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
             {isAiHubEnabled && <Route path="/ai-hub" element={<AIHub />} />}
 
             <Route element={<ProtectedRoute />}>

@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Building2, Menu, X } from "lucide-react";
+import { Building2, Menu, X, UserRound, ChevronDown } from "lucide-react";
 
 function Navbar() {
     const navigate = useNavigate();
     const isAiHubEnabled = import.meta.env.VITE_ENABLE_AI_HUB === "true";
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const [profileOpen, setProfileOpen] = useState(false);
     const [isLoggedIn, setIsLoggedIn] = useState(
         Boolean(localStorage.getItem("token"))
     );
@@ -46,6 +47,12 @@ function Navbar() {
                     <NavLink to="/properties" className={linkClass}>
                         Properties
                     </NavLink>
+                    <NavLink to="/about" className={linkClass}>
+                        About
+                    </NavLink>
+                    <NavLink to="/contact" className={linkClass}>
+                        Contact
+                    </NavLink>
                     {isAiHubEnabled && (
                         <NavLink to="/ai-hub" className={linkClass}>
                             AI Hub
@@ -54,22 +61,47 @@ function Navbar() {
                 </nav>
 
                 <div className="hidden md:flex items-center gap-4">
-                    {isLoggedIn ? (
-                        <>
-                            <Link
-                                to="/dashboard"
-                                className="text-sm text-[#24342d]"
-                            >
-                                Dashboard
-                            </Link>
+                    <Link
+                        to="/add-property"
+                        className="border border-[#176b55] text-[#176b55] hover:bg-[#edf5f0] text-sm px-4 py-2 rounded-full transition-colors"
+                    >
+                        List Property
+                    </Link>
 
+                    {isLoggedIn ? (
+                        <div className="relative">
                             <button
-                                onClick={handleLogout}
-                                className="bg-[#176b55] text-white text-sm px-5 py-2.5 rounded-full"
+                                type="button"
+                                onClick={() => setProfileOpen((prev) => !prev)}
+                                className="flex items-center gap-1.5 text-sm text-[#24342d] border border-[#e8eae4] px-3.5 py-2 rounded-full hover:bg-[#f7f7f2]"
                             >
-                                Logout
+                                <UserRound size={16} className="text-[#176b55]" />
+                                Account
+                                <ChevronDown size={14} />
                             </button>
-                        </>
+
+                            {profileOpen && (
+                                <div className="absolute right-0 mt-2 w-44 bg-white border border-[#e8eae4] rounded-lg shadow-md py-1.5 z-50">
+                                    <Link
+                                        to="/dashboard"
+                                        onClick={() => setProfileOpen(false)}
+                                        className="block px-4 py-2 text-sm text-[#24342d] hover:bg-[#f7f7f2]"
+                                    >
+                                        Dashboard
+                                    </Link>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setProfileOpen(false);
+                                            handleLogout();
+                                        }}
+                                        className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-[#f7f7f2]"
+                                    >
+                                        Logout
+                                    </button>
+                                </div>
+                            )}
+                        </div>
                     ) : (
                         <>
                             <Link to="/login" className="text-sm">
@@ -115,6 +147,20 @@ function Navbar() {
                     >
                         Properties
                     </NavLink>
+                    <NavLink
+                        to="/about"
+                        className={linkClass}
+                        onClick={() => setMobileMenuOpen(false)}
+                    >
+                        About
+                    </NavLink>
+                    <NavLink
+                        to="/contact"
+                        className={linkClass}
+                        onClick={() => setMobileMenuOpen(false)}
+                    >
+                        Contact
+                    </NavLink>
                     {isAiHubEnabled && (
                         <NavLink
                             to="/ai-hub"
@@ -124,6 +170,13 @@ function Navbar() {
                             AI Hub
                         </NavLink>
                     )}
+                    <Link
+                        to="/add-property"
+                        className="text-sm text-[#176b55] font-medium"
+                        onClick={() => setMobileMenuOpen(false)}
+                    >
+                        List Property
+                    </Link>
 
                     {isLoggedIn ? (
                         <>
